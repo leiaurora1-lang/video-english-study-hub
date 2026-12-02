@@ -1,0 +1,46 @@
+[
+  {
+    "id": "mit-finding-customers",
+    "title": "Session 1, Part 2: Market Identification and Sales: Finding Your Customer",
+    "titleZh": "MIT 创业课：市场识别与销售——如何找到愿意付费的客户",
+    "youtubeId": "8OH72JS7FZg",
+    "videoUrl": "",
+    "mediaType": "youtube",
+    "duration": "90:00",
+    "file": "mit-finding-customers.json",
+    "isCustom": false
+  },
+  {
+    "id": "learn-any-language",
+    "title": "How to learn any language in six months | Chris Lonsdale | TEDxLingnanUniversity",
+    "titleZh": "如何在六个月内学会任何外语（Chris Lonsdale TEDx 演讲）",
+    "youtubeId": "d0yGdNEWdn0",
+    "videoUrl": "",
+    "mediaType": "youtube",
+    "duration": "18:26",
+    "file": "learn-any-language.json",
+    "isCustom": false
+  },
+  {
+    "id": "ray-dalio-wealth",
+    "title": "Stop Watching Shorts About Money. Watch This Instead | Ray Dalio",
+    "titleZh": "瑞·达利欧 42 分钟讲透财富创造与经济投资原则",
+    "youtubeId": "",
+    "videoUrl": "https://video.twimg.com/amplify_video/2082110439283216384/vid/avc1/1280x720/dte2Dk92bce_rptL.mp4?tag=29",
+    "mediaType": "video",
+    "duration": "42:24",
+    "file": "ray-dalio-wealth.json",
+    "isCustom": false
+  },
+  {
+    "id": "how-to-speak",
+    "title": "How to Speak — Patrick Winston (MIT IAP 2018)",
+    "titleZh": "MIT 经典公开课《如何演讲》：学术表达与沟通法则",
+    "youtubeId": "Unzc731iCUY",
+    "videoUrl": "",
+    "mediaType": "youtube",
+    "duration": "63:00",
+    "file": "how-to-speak.json",
+    "isCustom": false
+  }
+]

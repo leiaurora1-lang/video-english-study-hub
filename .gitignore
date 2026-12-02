@@ -1,0 +1,18 @@
+# Local IDE / sandbox internals
+.cursor/
+.vscode/
+.idea/
+
+# Build & temporary artifacts
+dist/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets / environment files
+.env
+.env.*

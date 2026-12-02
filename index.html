@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>视频英语精学工作台 · Study Hub</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230284c7'/><text x='32' y='41' font-size='24' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'>HUB</text></svg>" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge-mit">STUDY HUB</span>
+      <span>视频英语精学工作台</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="学习模块导航">
+      <button id="navTimelineBtn" class="nav-btn active" onclick="scrollToSection('sec-timeline')">1. 章节精讲</button>
+      <button id="navVocabBtn" class="nav-btn" onclick="scrollToSection('sec-vocab')">2. 核心词库</button>
+      <button id="navSentencesBtn" class="nav-btn" onclick="scrollToSection('sec-sentences')">3. 长难句拆解</button>
+      <button id="navPracticeBtn" class="nav-btn" onclick="scrollToSection('sec-practice')">4. 闪卡与互动自测</button>
+      <button id="navNotebookBtn" class="nav-btn" onclick="scrollToSection('sec-notebook')">5. 我的生词本 (0)</button>
+    </nav>
+
+    <div class="toolbar-right">
+      <select id="episodeSelect" class="btn-sm episode-select" aria-label="切换课程剧集" title="切换课程剧集"></select>
+      <select id="voiceSelect" class="btn-sm" onchange="onVoiceSelectChange()" aria-label="选择朗读语音" title="选择朗读语音">
+        <option value="auto-us" selected>高清美音 (US Auto)</option>
+        <option value="auto-uk">高清英音 (UK Auto)</option>
+      </select>
+      <button class="btn-sm" onclick="stopSpeaking()">⏹ 停止朗读</button>
+      <button class="btn-sm" onclick="exportCurrentEpisodeJson()">导出 JSON</button>
+      <button id="themeToggleBtn" class="btn-sm" onclick="toggleTheme()">切换浅色/深色</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-grid" aria-label="视频播放与讲座概览">
+      <div class="card player-card">
+        <div class="video-wrap">
+          <video
+            id="localPlayer"
+            controls
+            playsinline
+            preload="metadata"
+            hidden
+          ></video>
+          <iframe
+            id="ytPlayer"
+            src=""
+            title="Video English Study Hub Player"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            hidden
+          ></iframe>
+        </div>
+        <div class="player-bar">
+          <span class="player-tip">点击任意章节或金句时间戳可联动播放器跳转；在英文原文上划词 1–8 个词可一键加入生词本</span>
+          <div class="player-bar-actions">
+            <input id="localVideoInput" type="file" accept="video/*,audio/*" hidden />
+            <button id="mountLocalVideoBtn" class="btn-sm" type="button" onclick="triggerLocalVideoPicker()" title="离线或无法打开在线视频时，挂载电脑/手机本地下载的 MP4 同步精学">📁 挂载本地视频</button>
+            <button id="restoreOnlineVideoBtn" class="btn-sm" type="button" onclick="restoreOnlinePlayer()" hidden>恢复在线视频</button>
+            <a id="ytSourceLink" class="player-link" href="#" target="_blank" rel="noopener">查看原视频 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hero-meta">
+        <div class="meta-tags">
+          <span id="epShowTag" class="tag accent">Study Hub</span>
+          <span id="epDurationTag" class="tag green">时长 --:--</span>
+          <span id="epLevelTag" class="tag amber">CEFR B2-C1</span>
+          <span id="epAccentTag" class="tag purple">美音原声</span>
+        </div>
+        <h1 id="epTitle">Loading…</h1>
+        <p id="epTitleZh" class="hero-subtitle-zh"></p>
+        <p id="epSummary" class="hero-summary">Loading episode…</p>
+        <div id="speakerGrid" class="speaker-grid"></div>
+        <div id="chapterQuickNav" class="chapter-quick-nav" aria-label="章节快速跳转"></div>
+      </div>
+    </section>
+
+    <section id="sec-timeline">
+      <div class="section-header">
+        <div>
+          <h2 id="timelineSectionTitle">模块一：章节时间轴与原声双语精讲</h2>
+          <p class="section-sub">支持点击时间戳跳播、盲听英文字幕与中文复述训练</p>
+        </div>
+        <div class="control-group">
+          <button id="mode-both" class="btn-sm active" onclick="setLangMode('both')">中英对照</button>
+          <button id="mode-en" class="btn-sm" onclick="setLangMode('en')">仅看英文 (盲听精读)</button>
+          <button id="mode-zh" class="btn-sm" onclick="setLangMode('zh')">仅看中文 (复述自测)</button>
+          <button id="toggleAllChaptersBtn" class="btn-sm" onclick="toggleAllChapters()">全部折叠</button>
+        </div>
+      </div>
+      <div id="chapterContainer" class="chapter-list">
+        <div class="card">正在加载课程章节…</div>
+      </div>
+    </section>
+
+    <section id="sec-vocab">
+      <div class="section-header">
+        <div>
+          <h2 id="vocabSectionTitle">模块二：核心词汇与短语搭配库</h2>
+          <p class="section-sub">按主题分类筛选或搜索关键词，支持词典真人/神经网络语音朗读单词与原声例句</p>
+        </div>
+        <div class="vocab-controls">
+          <input id="vocabSearchInput" class="vocab-search-input" type="search" placeholder="搜索英文词条 / 中文释义…" aria-label="搜索核心词库" />
+          <div id="vocabFilterGroup" class="control-group"></div>
+        </div>
+      </div>
+      <div id="vocabContainer" class="vocab-grid"></div>
+    </section>
+
+    <section id="sec-sentences">
+      <div class="section-header">
+        <div>
+          <h2 id="sentencesSectionTitle">模块三：核心原声金句与长难句语法拆解</h2>
+          <p class="section-sub">点击「朗读原句」可跟读模仿（Shadowing），结合意群切片与仿写模板内化高阶表达</p>
+        </div>
+      </div>
+      <div id="sentencesContainer"></div>
+    </section>
+
+    <section id="sec-practice">
+      <div class="section-header">
+        <div>
+          <h2>模块四：配套互动练习与写作复述工作台</h2>
+          <p class="section-sub">学习记录与掌握状态按当前剧集隔离保存至本地浏览器，随时巩固</p>
+        </div>
+        <button class="btn-sm" onclick="resetAllPractice()">重置练习记录</button>
+      </div>
+
+      <div class="practice-grid">
+        <div class="card">
+          <h3>4.1 核心表达记忆闪卡 (Flashcards)</h3>
+          <p class="card-desc">可切换「内置词库 / 我的生词本」作为闪卡数据源；进度按剧集隔离保存。</p>
+          <div class="control-group mb-12">
+            <button id="fcSourceBuiltin" class="btn-sm active" onclick="setFlashcardSource('builtin')">内置词库</button>
+            <button id="fcSourceNotebook" class="btn-sm" onclick="setFlashcardSource('notebook')">我的生词本</button>
+          </div>
+          <div id="flashcardStage" class="flashcard-stage" onclick="flipFlashcard()">
+            点击卡片开始复习
+          </div>
+          <div class="fc-footer">
+            <div class="control-group">
+              <button class="btn-sm" onclick="prevFlashcard()">← 上一张</button>
+              <button class="btn-sm" onclick="nextFlashcard()">下一张 →</button>
+            </div>
+            <span id="flashcardCounter" class="fc-counter">0 / 0</span>
+            <div class="control-group">
+              <button class="btn-sm" onclick="markFlashcardMastered()">标记已掌握</button>
+              <button class="btn-sm" onclick="speakCurrentFlashcard()">🔊 发音朗读</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4.2 原声精听完形填空 (Listening Cloze)</h3>
+          <p class="card-desc">根据原声语境与首字母提示填入关键表达，点击「核对答案」即时判分。</p>
+          <div id="clozeContainer" class="cloze-list"></div>
+          <div class="practice-actions">
+            <button class="btn-sm btn-primary" onclick="checkClozeAnswers()">核对答案</button>
+            <button class="btn-sm" onclick="revealClozeAnswers()">显示标准答案</button>
+            <span id="clozeScore" class="score-text"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4.3 深度观点与细节理解自测 (Comprehension Quiz)</h3>
+          <p class="card-desc">检验对演讲核心原理、关键数据与论证逻辑的精准理解。</p>
+          <div id="quizContainer"></div>
+          <div class="practice-actions">
+            <button class="btn-sm btn-primary" onclick="submitQuiz()">提交判分并查看解析</button>
+            <span id="quizScoreText" class="score-text"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4.4 观点复述与写作框架</h3>
+          <div id="writingTopicBox" class="writing-topic"></div>
+          <div id="writingSkeletonBox" class="writing-skeleton"></div>
+          <textarea
+            id="userEssayBox"
+            class="essay-box"
+            placeholder="请尝试复用模块二的词汇与模块三的句型撰写英文短评…"
+            oninput="saveEssayDraft()"
+          ></textarea>
+          <div class="practice-actions justify-between">
+            <button class="btn-sm" onclick="toggleModelEssay()">查看/隐藏 高分参考段落</button>
+            <span id="essayWordCount" class="fc-counter">0 words</span>
+          </div>
+          <div id="modelEssayBox" class="model-essay-box" style="display: none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-notebook">
+      <div class="section-header">
+        <div>
+          <h2>模块五：我的生词本（划词收藏 · 按剧集隔离）</h2>
+          <p class="section-sub">数据键名为 <code id="notebookKeyCode">studyhub:default:notebook</code>，切换剧集不串数据且刷新不丢失</p>
+        </div>
+        <div class="control-group">
+          <button class="btn-sm" onclick="restorePresetNotebook()">恢复预置生词本</button>
+          <button class="btn-sm" onclick="exportNotebookCsv()">导出我的生词本 CSV</button>
+          <button class="btn-sm" onclick="clearNotebook()">清空生词本</button>
+        </div>
+      </div>
+      <div id="notebookPresetHint" class="card notebook-tip-card">
+        已为您整理并预置本集精选核心生词，可直接编辑、删减或切到模块 4.1 闪卡复习；在任意 <strong>英文原文、例句或长难句</strong> 上划选 1–8 个词还可随时新增并自动去重。
+      </div>
+      <div id="notebookEmpty" class="card empty-state">
+        生词本还是空的。去模块一的英文段落里划选生词试试吧。
+      </div>
+      <div id="notebookContainer" class="notebook-grid"></div>
+    </section>
+  </main>
+
+  <div id="selectionBubble" class="selection-bubble" hidden>
+    <button id="bubbleAddBtn" class="btn-sm btn-primary">+ 加入生词本</button>
+    <button id="bubbleSpeakBtn" class="btn-sm">🔊 发音</button>
+    <button id="bubbleCloseBtn" class="btn-sm" aria-label="关闭">✕</button>
+  </div>
+
+  <div id="toastMsg" class="toast-msg" hidden></div>
+
+  <script src="episodes/how-to-speak.js"></script>
+  <script src="episodes/ray-dalio-wealth.js"></script>
+  <script src="episodes/learn-any-language.js"></script>
+  <script src="episodes/mit-finding-customers.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
