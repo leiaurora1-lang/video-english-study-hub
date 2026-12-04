@@ -196,7 +196,7 @@ def build_kit_html(files: list[Path], zip_bytes: bytes) -> None:
     <section class="card">
       <span class="badge">STUDY HUB · GITHUB PAGES 发布套件</span>
       <h1>干净源码包下载与 GitHub Pages 部署引导</h1>
-      <p>本压缩包已自动过滤沙箱内部目录（<code>.cursor/</code>、<code>.git/</code>、<code>dist/</code>），包含全部 4 门课程精讲、词库、生词本导出文件、<code>.gitignore</code> 与 <code>.github/workflows/pages.yml</code> 自动发布配置。</p>
+      <p>本压缩包已自动过滤沙箱内部目录（<code>.cursor/</code>、<code>.git/</code>、<code>dist/</code>），包含全部 5 门课程精讲、词库、生词本导出文件、<code>.gitignore</code> 与 <code>.github/workflows/pages.yml</code> 自动发布配置。</p>
       <div style="margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
         <button id="downloadZipBtn" class="btn-primary" type="button">⬇️ 一键下载干净源码包 (study-hub-github-source.zip · {zip_kb:.1f} KB)</button>
         <span id="downloadStatus" style="font-size: 13px; color: var(--green);"></span>
